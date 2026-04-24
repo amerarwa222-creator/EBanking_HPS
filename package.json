@@ -1,0 +1,27 @@
+{
+  "name": "ebanking-project",
+  "version": "1.0.0",
+  "description": "Simplified e-Banking application for managing bank cards, checking transactions, and performing card actions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "ebanking",
+    "cards",
+    "transactions",
+    "REST API"
+  ],
+  "author": "Internship Team",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}
