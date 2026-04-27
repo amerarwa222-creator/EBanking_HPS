@@ -40,25 +40,44 @@ Register a new user account.
     "requestDate": "2024-04-24T10:00:00Z",
     "userID": "system"
   },
-  "email": "john.doe@example.com",
-  "password": "SecurePassword123!",
-  "firstName": "John",
-  "lastName": "Doe",
-  "dateOfBirth": "1990-05-15",
-  "phone": "+33612345678",
-  "nationality": "FR",
+  "customerDetails": {
+    "firstName": "John",
+    "lastName": "Doe",
+    "email": "john.doe@example.com",
+    "password": "SecurePassword123!",
+    "dateOfBirth": "1990-05-15",
+    "phone": "+33612345678",
+    "nationality": "FR",
+    "demographicInfo": {
+      "clientCode": "CLI001",
+      "bankCode": "30001",
+      "familyStatus": "Single",
+      "gender": "M",
+      "birthDate": "1990-05-15",
+      "birthCountry": "FR",
+      "birthCity": "Paris",
+      "languageCode": "FR",
+      "titleCode": "MR",
+      "familyName": "Doe",
+      "firstName": "John",
+      "phone1": "+33612345678",
+      "email": "john.doe@example.com"
+    }
+  },
   "primaryAddress": {
     "street": "123 Rue de Paris",
     "city": "Paris",
     "postalCode": "75001",
     "country": "FR"
   },
-  "secondaryAddress": {
-    "street": "456 Rue de Lyon",
-    "city": "Lyon",
-    "postalCode": "69001",
-    "country": "FR"
-  }
+  "secondaryAddress": [
+    {
+      "street": "456 Rue de Lyon",
+      "city": "Lyon",
+      "postalCode": "69001",
+      "country": "FR"
+    }
+  ]
 }
 ```
 
@@ -67,9 +86,9 @@ Register a new user account.
 ```json
 {
   "responseInfo": {
-    "resultID": "SUCCESS",
-    "errorCode": null,
-    "errorDescription": null,
+    "resultID": "ProceedWithSuccess",
+    "errorCode": "00000",
+    "errorDescription": "PROCESSED WITH SUCCESS",
     "timestamp": "2024-04-24T10:00:01Z"
   },
   "customerId": "CUST001",
@@ -116,13 +135,13 @@ Authenticate and retrieve user session.
 ```json
 {
   "responseInfo": {
-    "resultID": "SUCCESS",
-    "errorCode": null,
-    "errorDescription": null,
+    "resultID": "ProceedWithSuccess",
+    "errorCode": "00000",
+    "errorDescription": "PROCESSED WITH SUCCESS",
     "timestamp": "2024-04-24T10:00:01Z"
   },
   "customerId": "CUST001",
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token": "bearer-token-CUST001-1619270401000",
   "username": "john.doe@example.com",
   "firstName": "John",
   "lastName": "Doe"
@@ -234,7 +253,7 @@ Create a new debit card for an existing customer.
 ```json
 {
   "responseInfo": {
-    "resultID": "SUCCESS",
+    "resultID": "ProceedWithSuccess",
     "errorCode": "00000",
     "errorDescription": "PROCESSED WITH SUCCESS",
     "timestamp": "2024-04-24T10:00:01Z"
@@ -303,13 +322,14 @@ Get detailed information about a specific card.
 ```json
 {
   "responseInfo": {
-    "resultID": "SUCCESS",
-    "errorCode": null,
-    "errorDescription": null,
+    "resultID": "ProceedWithSuccess",
+    "errorCode": "00000",
+    "errorDescription": "PROCESSED WITH SUCCESS",
     "timestamp": "2024-04-24T10:00:01Z"
   },
   "cardId": "CARD001",
   "customerId": "CUST001",
+  "clientcode": "CLI001",
   "cardNumber": "4532123456789012",
   "maskedPan": "4532-****-****-9012",
   "cardHolderName": "JOHN DOE",
@@ -323,6 +343,7 @@ Get detailed information about a specific card.
   "activationDate": "2024-01-20T10:00:00Z",
   "account": {
     "accountNumber": "FR7630001234567890123456789",
+    "iban": "FR7630001234567890123456789",
     "accountHolder": "John Doe",
     "bankCode": "30001",
     "balance": 5000.00,
@@ -473,9 +494,9 @@ Perform an action on a card (block, activate, deactivate, unblock).
 ```json
 {
   "responseInfo": {
-    "resultID": "SUCCESS",
-    "errorCode": null,
-    "errorDescription": null,
+    "resultID": "ProceedWithSuccess",
+    "errorCode": "00000",
+    "errorDescription": "PROCESSED WITH SUCCESS",
     "timestamp": "2024-04-24T10:00:01Z"
   },
   "cardNumber": "4532123456789012",
@@ -486,7 +507,6 @@ Perform an action on a card (block, activate, deactivate, unblock).
   "newStatus": "BLOCKED",
   "previousStatus": "ACTIVE",
   "timestamp": "2024-04-24T10:00:01Z",
-  "resultID": "CARD_BLOCKED_SUCCESS",
   "message": "Card blocked successfully"
 }
 ```

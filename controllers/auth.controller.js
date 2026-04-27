@@ -5,7 +5,7 @@ const { customers } = require('../data/mockData');
 
 // Register a new user
 const register = (req, res) => {
-  const { requestInfo, email, password, firstName, lastName, dateOfBirth, phone, nationality, primaryAddress, secondaryAddress } = req.body;
+  const { requestInfo, customerDetails, primaryAddress, secondaryAddress } = req.body;
 
   // Validate requestInfo
   if (!requestInfo || !requestInfo.requestUID || !requestInfo.requestDate || !requestInfo.userID) {
@@ -19,13 +19,20 @@ const register = (req, res) => {
     });
   }
 
+  // Extract demographic info and basic details
+  const demographicInfo = customerDetails?.demographicInfo || {};
+  const firstName = demographicInfo.firstName || customerDetails?.firstName || null;
+  const lastName = demographicInfo.familyName || customerDetails?.lastName || null;
+  const email = demographicInfo.email || customerDetails?.email || null;
+  const phone = demographicInfo.phone1 || customerDetails?.phone || null;
+
   // Simple validation
-  if (!email || !password || !firstName || !lastName) {
+  if (!email || !firstName || !lastName) {
     return res.status(400).json({
       responseInfo: {
         resultID: "FAILED",
         errorCode: "INVALID_REQUEST",
-        errorDescription: "Email, password, firstName, and lastName are required",
+        errorDescription: "Email, firstName, and lastName are required",
         timestamp: new Date().toISOString()
       }
     });
@@ -47,28 +54,44 @@ const register = (req, res) => {
   // Create new customer
   const newCustomer = {
     customerId: `CUST${String(customers.length + 100).slice(-3)}`,
+    clientCode: demographicInfo.clientCode || `CLI${String(customers.length + 100).slice(-3)}`,
     username: email,
-    password, // In production: use bcrypt
+    password: customerDetails?.password || null,
     firstName,
     lastName,
     email,
-    dateOfBirth: dateOfBirth || null,
+    dateOfBirth: customerDetails?.dateOfBirth || null,
     phone: phone || null,
-    nationality: nationality || "FR",
+    nationality: customerDetails?.nationality || "FR",
     status: "ACTIVE",
     createdDate: new Date().toISOString(),
     lastLoginDate: new Date().toISOString(),
-    primaryAddress: primaryAddress || {},
-    secondaryAddress: secondaryAddress || null
+    demographicInfo: {
+      clientCode: demographicInfo.clientCode || `CLI${String(customers.length + 100).slice(-3)}`,
+      bankCode: demographicInfo.bankCode || "30001",
+      familyStatus: demographicInfo.familyStatus || "Single",
+      gender: demographicInfo.gender || "M",
+      birthDate: demographicInfo.birthDate || customerDetails?.dateOfBirth || null,
+      birthCountry: demographicInfo.birthCountry || "FR",
+      birthCity: demographicInfo.birthCity || null,
+      languageCode: demographicInfo.languageCode || "FR",
+      titleCode: demographicInfo.titleCode || "MR",
+      familyName: demographicInfo.familyName || lastName,
+      firstName,
+      phone1: phone,
+      email
+    },
+    primaryAddress: primaryAddress || customerDetails?.primaryAddress || {},
+    secondaryAddress: secondaryAddress || customerDetails?.secondaryAddress || []
   };
 
   customers.push(newCustomer);
 
   res.status(201).json({
     responseInfo: {
-      resultID: "SUCCESS",
-      errorCode: null,
-      errorDescription: null,
+      resultID: "ProceedWithSuccess",
+      errorCode: "00000",
+      errorDescription: "PROCESSED WITH SUCCESS",
       timestamp: new Date().toISOString()
     },
     customerId: newCustomer.customerId,
@@ -115,9 +138,9 @@ const login = (req, res) => {
 
   res.json({
     responseInfo: {
-      resultID: "SUCCESS",
-      errorCode: null,
-      errorDescription: null,
+      resultID: "ProceedWithSuccess",
+      errorCode: "00000",
+      errorDescription: "PROCESSED WITH SUCCESS",
       timestamp: new Date().toISOString()
     },
     customerId: customer.customerId,

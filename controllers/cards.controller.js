@@ -107,7 +107,7 @@ const createCard = (req, res) => {
   // Return success response with 201 status
   res.status(201).json({
     responseInfo: {
-      resultID: "SUCCESS",
+      resultID: "ProceedWithSuccess",
       errorCode: "00000",
       errorDescription: "PROCESSED WITH SUCCESS",
       timestamp: new Date().toISOString()
@@ -125,7 +125,7 @@ const createCard = (req, res) => {
   });
 };
 
-// GET /cards/info - Get card information
+// POST /cards/info - Get card information
 const getCardInfo = (req, res) => {
   const { requestInfo, cardNumber } = req.body;
 
@@ -166,15 +166,20 @@ const getCardInfo = (req, res) => {
     });
   }
 
+  // Find customer to get clientCode
+  const customer = customers.find(c => c.customerId === card.customerId);
+  const clientCode = customer?.clientCode || null;
+
   res.json({
     responseInfo: {
-      resultID: "SUCCESS",
-      errorCode: null,
-      errorDescription: null,
+      resultID: "ProceedWithSuccess",
+      errorCode: "00000",
+      errorDescription: "PROCESSED WITH SUCCESS",
       timestamp: new Date().toISOString()
     },
     cardId: card.cardId,
     customerId: card.customerId,
+    clientcode: clientCode,
     cardNumber: card.cardNumber,
     maskedPan: card.maskedPan,
     cardHolderName: card.cardHolderName,
@@ -186,7 +191,14 @@ const getCardInfo = (req, res) => {
     cardProduct: card.cardProduct,
     expiryDate: card.expiryDate,
     activationDate: card.activationDate,
-    account: card.account
+    account: {
+      accountNumber: card.account.accountNumber,
+      iban: card.account.iban,
+      accountHolder: card.account.accountHolder,
+      bankCode: card.account.bankCode,
+      balance: card.account.balance,
+      currency: card.account.currency
+    }
   });
 };
 
@@ -259,9 +271,9 @@ const getCardTransactions = (req, res) => {
 
   res.json({
     responseInfo: {
-      resultID: "SUCCESS",
-      errorCode: null,
-      errorDescription: null,
+      resultID: "ProceedWithSuccess",
+      errorCode: "00000",
+      errorDescription: "PROCESSED WITH SUCCESS",
       timestamp: new Date().toISOString()
     },
     cardNumber: cardNumber,
@@ -285,6 +297,18 @@ const performCardAction = (req, res) => {
         resultID: "FAILED",
         errorCode: "INVALID_REQUEST",
         errorDescription: "Missing or invalid requestInfo",
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+
+  // Validate institution field in requestInfo (optional but if provided, should not be empty)
+  if (requestInfo.institution !== undefined && !requestInfo.institution) {
+    return res.status(400).json({
+      responseInfo: {
+        resultID: "FAILED",
+        errorCode: "INVALID_REQUEST",
+        errorDescription: "institution field in requestInfo cannot be empty",
         timestamp: new Date().toISOString()
       }
     });
@@ -414,9 +438,9 @@ const performCardAction = (req, res) => {
 
   res.json({
     responseInfo: {
-      resultID: "SUCCESS",
-      errorCode: null,
-      errorDescription: null,
+      resultID: "ProceedWithSuccess",
+      errorCode: "00000",
+      errorDescription: "PROCESSED WITH SUCCESS",
       timestamp: new Date().toISOString()
     },
     cardNumber: cardNumber,
@@ -427,7 +451,6 @@ const performCardAction = (req, res) => {
     newStatus: newStatus,
     previousStatus: previousStatus,
     timestamp: new Date().toISOString(),
-    resultID: "CARD_ACTION_SUCCESS",
     message: `Card ${action.toLowerCase()}ed successfully`
   });
 };

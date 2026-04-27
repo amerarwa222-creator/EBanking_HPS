@@ -5,6 +5,7 @@
 let customers = [
   {
     customerId: "CUST001",
+    clientCode: "CLI001",
     username: "john.doe@example.com",
     password: "hashed_password_1", // In production: use bcrypt
     firstName: "John",
@@ -16,21 +17,39 @@ let customers = [
     status: "ACTIVE",
     createdDate: "2024-01-15T10:00:00Z",
     lastLoginDate: "2024-04-23T14:30:00Z",
+    demographicInfo: {
+      clientCode: "CLI001",
+      bankCode: "30001",
+      familyStatus: "Single",
+      gender: "M",
+      birthDate: "1990-05-15",
+      birthCountry: "FR",
+      birthCity: "Paris",
+      languageCode: "FR",
+      titleCode: "MR",
+      familyName: "Doe",
+      firstName: "John",
+      phone1: "+33612345678",
+      email: "john.doe@example.com"
+    },
     primaryAddress: {
       street: "123 Rue de Paris",
       city: "Paris",
       postalCode: "75001",
       country: "FR"
     },
-    secondaryAddress: {
-      street: "456 Rue de Lyon",
-      city: "Lyon",
-      postalCode: "69001",
-      country: "FR"
-    }
+    secondaryAddress: [
+      {
+        street: "456 Rue de Lyon",
+        city: "Lyon",
+        postalCode: "69001",
+        country: "FR"
+      }
+    ]
   },
   {
     customerId: "CUST002",
+    clientCode: "CLI002",
     username: "jane.smith@example.com",
     password: "hashed_password_2",
     firstName: "Jane",
@@ -42,21 +61,39 @@ let customers = [
     status: "ACTIVE",
     createdDate: "2024-02-20T11:15:00Z",
     lastLoginDate: "2024-04-24T09:45:00Z",
+    demographicInfo: {
+      clientCode: "CLI002",
+      bankCode: "40002",
+      familyStatus: "Single",
+      gender: "F",
+      birthDate: "1992-08-20",
+      birthCountry: "FR",
+      birthCity: "Lyon",
+      languageCode: "FR",
+      titleCode: "MS",
+      familyName: "Smith",
+      firstName: "Jane",
+      phone1: "+33687654321",
+      email: "jane.smith@example.com"
+    },
     primaryAddress: {
       street: "789 Boulevard Saint-Germain",
       city: "Paris",
       postalCode: "75005",
       country: "FR"
     },
-    secondaryAddress: {
-      street: "999 Rue de Rivoli",
-      city: "Paris",
-      postalCode: "75001",
-      country: "FR"
-    }
+    secondaryAddress: [
+      {
+        street: "999 Rue de Rivoli",
+        city: "Paris",
+        postalCode: "75001",
+        country: "FR"
+      }
+    ]
   },
   {
     customerId: "CUST003",
+    clientCode: "CLI003",
     username: "pierre.martin@example.com",
     password: "hashed_password_3",
     firstName: "Pierre",
@@ -68,13 +105,28 @@ let customers = [
     status: "ACTIVE",
     createdDate: "2024-03-10T15:30:00Z",
     lastLoginDate: "2024-04-22T16:20:00Z",
+    demographicInfo: {
+      clientCode: "CLI003",
+      bankCode: "50003",
+      familyStatus: "Married",
+      gender: "M",
+      birthDate: "1988-12-10",
+      birthCountry: "FR",
+      birthCity: "Marseille",
+      languageCode: "FR",
+      titleCode: "MR",
+      familyName: "Martin",
+      firstName: "Pierre",
+      phone1: "+33698765432",
+      email: "pierre.martin@example.com"
+    },
     primaryAddress: {
       street: "321 Avenue des Champs",
       city: "Paris",
       postalCode: "75008",
       country: "FR"
     },
-    secondaryAddress: null
+    secondaryAddress: []
   }
 ];
 
@@ -97,6 +149,7 @@ let cards = [
     cvv: "123",
     account: {
       accountNumber: "FR7630001234567890123456789",
+      iban: "FR7630001234567890123456789",
       accountHolder: "John Doe",
       bankCode: "30001",
       balance: 5000.00,
@@ -120,6 +173,7 @@ let cards = [
     cvv: "456",
     account: {
       accountNumber: "FR7630001234567890123456789",
+      iban: "FR7630001234567890123456789",
       accountHolder: "John Doe",
       bankCode: "30001",
       balance: 3500.00,
@@ -144,6 +198,7 @@ let cards = [
     cvv: "789",
     account: {
       accountNumber: "FR7640002345678901234567890",
+      iban: "FR7640002345678901234567890",
       accountHolder: "Jane Smith",
       bankCode: "40002",
       balance: 7500.00,
@@ -167,6 +222,7 @@ let cards = [
     cvv: "012",
     account: {
       accountNumber: "FR7640002345678901234567890",
+      iban: "FR7640002345678901234567890",
       accountHolder: "Jane Smith",
       bankCode: "40002",
       balance: 0.00,
@@ -191,6 +247,7 @@ let cards = [
     cvv: "345",
     account: {
       accountNumber: "FR7650003456789012345678901",
+      iban: "FR7650003456789012345678901",
       accountHolder: "Pierre Martin",
       bankCode: "50003",
       balance: 2200.00,

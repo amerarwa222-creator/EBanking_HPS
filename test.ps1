@@ -73,6 +73,7 @@ try {
             requestUID = "test-004"
             requestDate = "2024-04-24T10:00:00Z"
             userID = "CUST001"
+            institution = "Bank A"
         }
         cardNumber = "4532987654321098"
         action = "BLOCK"
@@ -94,6 +95,7 @@ try {
             requestUID = "test-005"
             requestDate = "2024-04-24T10:00:00Z"
             userID = "CUST001"
+            institution = "Bank A"
         }
         cardNumber = "4532987654321098"
         action = "UNBLOCK"
