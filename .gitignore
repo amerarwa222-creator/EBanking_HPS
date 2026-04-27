@@ -45,3 +45,8 @@ yarn-error.log*
 tmp/
 temp/
 *.tmp
+
+# SQLite database
+ebanking.db
+ebanking.db-shm
+ebanking.db-wal
