@@ -208,6 +208,78 @@ Create a new customer and their first card.
 
 ## Card Endpoints
 
+### POST /cards/create
+
+Create a new debit card for an existing customer.
+
+**Request Body:**
+
+```json
+{
+  "requestInfo": {
+    "requestUID": "550e8400-e29b-41d4-a716-446655440006",
+    "requestDate": "2024-04-24T10:00:00Z",
+    "userID": "CUST001",
+    "institution": "Bank A"
+  },
+  "customerId": "CUST001",
+  "cardType": "DEBIT",
+  "cardProduct": "VISA_DEBIT",
+  "currency": "EUR"
+}
+```
+
+**Response (Success - 201):**
+
+```json
+{
+  "responseInfo": {
+    "resultID": "SUCCESS",
+    "errorCode": "00000",
+    "errorDescription": "PROCESSED WITH SUCCESS",
+    "timestamp": "2024-04-24T10:00:01Z"
+  },
+  "cardNumber": "4532668540562599",
+  "maskedPan": "4532-****-****-2599",
+  "cardHolderName": "JOHN DOE",
+  "status": "INACTIVE",
+  "cardProduct": "VISA_DEBIT",
+  "expiryDate": "04/29",
+  "currency": "EUR",
+  "customerId": "CUST001",
+  "cardId": "CARD105",
+  "message": "Card created successfully"
+}
+```
+
+**Response (Error - 404):**
+
+```json
+{
+  "responseInfo": {
+    "resultID": "FAILED",
+    "errorCode": "CUSTOMER_NOT_FOUND",
+    "errorDescription": "Customer not found",
+    "timestamp": "2024-04-24T10:00:01Z"
+  }
+}
+```
+
+**Response (Error - 400):**
+
+```json
+{
+  "responseInfo": {
+    "resultID": "FAILED",
+    "errorCode": "INVALID_REQUEST",
+    "errorDescription": "customerId, cardType, and cardProduct are required",
+    "timestamp": "2024-04-24T10:00:01Z"
+  }
+}
+```
+
+---
+
 ### POST /cards/info
 
 Get detailed information about a specific card.

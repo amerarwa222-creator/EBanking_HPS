@@ -93,6 +93,7 @@ All endpoints require a `requestInfo` header in the request body:
 
 ### Cards
 
+- **POST /cards/create** - Create a new debit card for a customer
 - **POST /cards/info** - Get card information
 - **POST /cards/transactions** - Get transaction history (paginated)
 - **POST /cards/action** - Block, activate, deactivate, or unblock a card
