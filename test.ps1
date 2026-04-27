@@ -127,4 +127,25 @@ try {
     Write-Host "Error: $_" -ForegroundColor Red
 }
 
+Write-Host "`n========== TEST 8: CREATE CARD ==========" -ForegroundColor Green
+try {
+    $body = @{
+        requestInfo = @{
+            requestUID = "test-007"
+            requestDate = "2026-04-27T10:00:00Z"
+            userID = "CUST001"
+        }
+        customerId = "CUST001"
+        cardType = "DEBIT"
+        cardProduct = "VISA_DEBIT"
+        currency = "EUR"
+    } | ConvertTo-Json
+
+    $response = Invoke-WebRequest -Uri "http://localhost:3000/cards/create" -Method POST -ContentType "application/json" -Body $body
+    Write-Host "Status: $($response.StatusCode)" -ForegroundColor Green
+    $response.Content
+} catch {
+    Write-Host "Error: $_" -ForegroundColor Red
+}
+
 Write-Host "`n========== ALL TESTS COMPLETE ==========" -ForegroundColor Green

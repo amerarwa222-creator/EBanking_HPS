@@ -1,7 +1,129 @@
 // Cards Controller
 // Handles card management logic (info, transactions, actions)
 
-const { cards, transactions } = require('../data/mockData');
+const { cards, transactions, customers } = require('../data/mockData');
+
+// Helper function to generate a random 16-digit card number (Visa format starts with 4532)
+function generateCardNumber() {
+  let cardNumber = "4532";
+  for (let i = 0; i < 12; i++) {
+    cardNumber += Math.floor(Math.random() * 10);
+  }
+  return cardNumber;
+}
+
+// Helper function to mask card number
+function maskCardNumber(cardNumber) {
+  return `${cardNumber.slice(0, 4)}-****-****-${cardNumber.slice(-4)}`;
+}
+
+// Helper function to generate CVV
+function generateCVV() {
+  return Math.floor(100 + Math.random() * 900).toString();
+}
+
+// Helper function to generate expiry date (current date + 3 years)
+function getExpiryDate() {
+  const date = new Date();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = String((date.getFullYear() + 3) % 100).padStart(2, '0');
+  return `${month}/${year}`;
+}
+
+// POST /cards/create - Create a new card for a customer
+const createCard = (req, res) => {
+  const { requestInfo, customerId, cardType, cardProduct, currency } = req.body;
+
+  // Validate requestInfo
+  if (!requestInfo || !requestInfo.requestUID || !requestInfo.requestDate || !requestInfo.userID) {
+    return res.status(400).json({
+      responseInfo: {
+        resultID: "FAILED",
+        errorCode: "INVALID_REQUEST",
+        errorDescription: "Missing or invalid requestInfo",
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+
+  // Validate required fields
+  if (!customerId || !cardType || !cardProduct) {
+    return res.status(400).json({
+      responseInfo: {
+        resultID: "FAILED",
+        errorCode: "INVALID_REQUEST",
+        errorDescription: "customerId, cardType, and cardProduct are required",
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+
+  // Check if customer exists
+  const customer = customers.find(c => c.customerId === customerId);
+  if (!customer) {
+    return res.status(404).json({
+      responseInfo: {
+        resultID: "FAILED",
+        errorCode: "CUSTOMER_NOT_FOUND",
+        errorDescription: "Customer not found",
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+
+  // Generate card number
+  const cardNumber = generateCardNumber();
+  const maskedPan = maskCardNumber(cardNumber);
+  const cardId = `CARD${String(cards.length + 100).slice(-3)}`;
+
+  // Create new card
+  const newCard = {
+    cardId: cardId,
+    customerId: customerId,
+    cardNumber: cardNumber,
+    maskedPan: maskedPan,
+    cardHolderName: `${customer.firstName.toUpperCase()} ${customer.lastName.toUpperCase()}`,
+    cardProduct: cardProduct,
+    status: "INACTIVE",
+    isBlocked: false,
+    blockType: null,
+    blockReason: null,
+    isContactless: true,
+    expiryDate: getExpiryDate(),
+    activationDate: null,
+    cvv: generateCVV(),
+    account: {
+      accountNumber: customer.primaryAddress ? `FR76${Math.random().toString().slice(2, 32)}` : null,
+      accountHolder: `${customer.firstName} ${customer.lastName}`,
+      bankCode: "30001",
+      balance: 0.00,
+      currency: currency || "EUR"
+    }
+  };
+
+  // Add card to cards array
+  cards.push(newCard);
+
+  // Return success response with 201 status
+  res.status(201).json({
+    responseInfo: {
+      resultID: "SUCCESS",
+      errorCode: "00000",
+      errorDescription: "PROCESSED WITH SUCCESS",
+      timestamp: new Date().toISOString()
+    },
+    cardNumber: newCard.cardNumber,
+    maskedPan: newCard.maskedPan,
+    cardHolderName: newCard.cardHolderName,
+    status: newCard.status,
+    cardProduct: newCard.cardProduct,
+    expiryDate: newCard.expiryDate,
+    currency: newCard.account.currency,
+    customerId: customerId,
+    cardId: cardId,
+    message: "Card created successfully"
+  });
+};
 
 // GET /cards/info - Get card information
 const getCardInfo = (req, res) => {
@@ -311,6 +433,7 @@ const performCardAction = (req, res) => {
 };
 
 module.exports = {
+  createCard,
   getCardInfo,
   getCardTransactions,
   performCardAction

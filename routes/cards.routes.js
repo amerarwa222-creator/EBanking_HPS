@@ -5,6 +5,9 @@ const express = require('express');
 const router = express.Router();
 const cardsController = require('../controllers/cards.controller');
 
+// POST /cards/create
+router.post('/create', cardsController.createCard);
+
 // POST /cards/info
 router.post('/info', cardsController.getCardInfo);
 
