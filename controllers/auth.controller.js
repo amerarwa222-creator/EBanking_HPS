@@ -1,146 +1,126 @@
-// Auth Controller
-// Handles user authentication logic
+const db = require('../data/database');
 
-const { customers } = require('../data/mockData');
-
-// Register a new user
 const register = (req, res) => {
-  const { requestInfo, customerDetails, primaryAddress, secondaryAddress } = req.body;
+  const { requestInfo, customerDetails, primaryAddress, secondaryAddress, email, password, firstName, lastName } = req.body;
 
-  // Validate requestInfo
   if (!requestInfo || !requestInfo.requestUID || !requestInfo.requestDate || !requestInfo.userID) {
     return res.status(400).json({
       responseInfo: {
-        resultID: "FAILED",
-        errorCode: "INVALID_REQUEST",
-        errorDescription: "Missing or invalid requestInfo",
+        resultID: 'FAILED', errorCode: 'INVALID_REQUEST',
+        errorDescription: 'Missing or invalid requestInfo',
         timestamp: new Date().toISOString()
       }
     });
   }
 
-  // Extract demographic info and basic details
   const demographicInfo = customerDetails?.demographicInfo || {};
-  const firstName = demographicInfo.firstName || customerDetails?.firstName || null;
-  const lastName = demographicInfo.familyName || customerDetails?.lastName || null;
-  const email = demographicInfo.email || customerDetails?.email || null;
-  const phone = demographicInfo.phone1 || customerDetails?.phone || null;
+  const resolvedFirstName = demographicInfo.firstName || customerDetails?.firstName || firstName || null;
+  const resolvedLastName = demographicInfo.familyName || customerDetails?.lastName || lastName || null;
+  const resolvedEmail = demographicInfo.email || customerDetails?.email || email || null;
+  const resolvedPhone = demographicInfo.phone1 || customerDetails?.phone || null;
 
-  // Simple validation
-  if (!email || !firstName || !lastName) {
+  if (!resolvedEmail || !resolvedFirstName || !resolvedLastName) {
     return res.status(400).json({
       responseInfo: {
-        resultID: "FAILED",
-        errorCode: "INVALID_REQUEST",
-        errorDescription: "Email, firstName, and lastName are required",
+        resultID: 'FAILED', errorCode: 'INVALID_REQUEST',
+        errorDescription: 'Email, firstName, and lastName are required',
         timestamp: new Date().toISOString()
       }
     });
   }
 
-  // Check if user already exists
-  const existingCustomer = customers.find(customer => customer.email === email);
-  if (existingCustomer) {
+  const existing = db.prepare('SELECT customerId FROM customers WHERE email = ?').get(resolvedEmail);
+  if (existing) {
     return res.status(409).json({
       responseInfo: {
-        resultID: "FAILED",
-        errorCode: "DUPLICATE_EMAIL",
-        errorDescription: "Email already registered",
+        resultID: 'FAILED', errorCode: 'DUPLICATE_EMAIL',
+        errorDescription: 'Email already registered',
         timestamp: new Date().toISOString()
       }
     });
   }
 
-  // Create new customer
-  const newCustomer = {
-    customerId: `CUST${String(customers.length + 100).slice(-3)}`,
-    clientCode: demographicInfo.clientCode || `CLI${String(customers.length + 100).slice(-3)}`,
-    username: email,
-    password: customerDetails?.password || null,
-    firstName,
-    lastName,
-    email,
-    dateOfBirth: customerDetails?.dateOfBirth || null,
-    phone: phone || null,
-    nationality: customerDetails?.nationality || "FR",
-    status: "ACTIVE",
-    createdDate: new Date().toISOString(),
-    lastLoginDate: new Date().toISOString(),
-    demographicInfo: {
-      clientCode: demographicInfo.clientCode || `CLI${String(customers.length + 100).slice(-3)}`,
-      bankCode: demographicInfo.bankCode || "30001",
-      familyStatus: demographicInfo.familyStatus || "Single",
-      gender: demographicInfo.gender || "M",
-      birthDate: demographicInfo.birthDate || customerDetails?.dateOfBirth || null,
-      birthCountry: demographicInfo.birthCountry || "FR",
-      birthCity: demographicInfo.birthCity || null,
-      languageCode: demographicInfo.languageCode || "FR",
-      titleCode: demographicInfo.titleCode || "MR",
-      familyName: demographicInfo.familyName || lastName,
-      firstName,
-      phone1: phone,
-      email
-    },
-    primaryAddress: primaryAddress || customerDetails?.primaryAddress || {},
-    secondaryAddress: secondaryAddress || customerDetails?.secondaryAddress || []
-  };
+  const { count } = db.prepare('SELECT COUNT(*) as count FROM customers').get();
+  const customerId = `CUST${String(count + 100).slice(-3)}`;
+  const clientCode = demographicInfo.clientCode || `CLI${String(count + 100).slice(-3)}`;
+  const now = new Date().toISOString();
 
-  customers.push(newCustomer);
+  db.prepare(`
+    INSERT INTO customers (customerId, clientCode, username, password, firstName, lastName, email,
+      dateOfBirth, phone, nationality, status, createdDate, lastLoginDate, demographicInfo,
+      primaryAddress, secondaryAddress)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    customerId, clientCode, resolvedEmail,
+    customerDetails?.password || password || null,
+    resolvedFirstName, resolvedLastName, resolvedEmail,
+    customerDetails?.dateOfBirth || null,
+    resolvedPhone, customerDetails?.nationality || 'FR',
+    'ACTIVE', now, now,
+    JSON.stringify({
+      clientCode,
+      bankCode: demographicInfo.bankCode || '30001',
+      familyStatus: demographicInfo.familyStatus || 'Single',
+      gender: demographicInfo.gender || 'M',
+      birthDate: demographicInfo.birthDate || customerDetails?.dateOfBirth || null,
+      birthCountry: demographicInfo.birthCountry || 'FR',
+      birthCity: demographicInfo.birthCity || null,
+      languageCode: demographicInfo.languageCode || 'FR',
+      titleCode: demographicInfo.titleCode || 'MR',
+      familyName: resolvedLastName,
+      firstName: resolvedFirstName,
+      phone1: resolvedPhone,
+      email: resolvedEmail
+    }),
+    JSON.stringify(primaryAddress || customerDetails?.primaryAddress || {}),
+    JSON.stringify(secondaryAddress || customerDetails?.secondaryAddress || [])
+  );
 
   res.status(201).json({
     responseInfo: {
-      resultID: "ProceedWithSuccess",
-      errorCode: "00000",
-      errorDescription: "PROCESSED WITH SUCCESS",
+      resultID: 'ProceedWithSuccess', errorCode: '00000',
+      errorDescription: 'PROCESSED WITH SUCCESS',
       timestamp: new Date().toISOString()
     },
-    customerId: newCustomer.customerId,
-    username: newCustomer.username,
-    message: "User registered successfully"
+    customerId,
+    username: resolvedEmail,
+    message: 'User registered successfully'
   });
 };
 
-// Login user
 const login = (req, res) => {
   const { requestInfo, email, password } = req.body;
 
-  // Validate requestInfo
   if (!requestInfo || !requestInfo.requestUID || !requestInfo.requestDate) {
     return res.status(400).json({
       responseInfo: {
-        resultID: "FAILED",
-        errorCode: "INVALID_REQUEST",
-        errorDescription: "Missing or invalid requestInfo",
+        resultID: 'FAILED', errorCode: 'INVALID_REQUEST',
+        errorDescription: 'Missing or invalid requestInfo',
         timestamp: new Date().toISOString()
       }
     });
   }
 
-  // Find customer
-  const customer = customers.find(c => c.email === email && c.password === password);
-
+  const customer = db.prepare('SELECT * FROM customers WHERE email = ? AND password = ?').get(email, password);
   if (!customer) {
     return res.status(401).json({
       responseInfo: {
-        resultID: "FAILED",
-        errorCode: "INVALID_CREDENTIALS",
-        errorDescription: "Invalid email or password",
+        resultID: 'FAILED', errorCode: 'INVALID_CREDENTIALS',
+        errorDescription: 'Invalid email or password',
         timestamp: new Date().toISOString()
       }
     });
   }
 
-  // Update last login date
-  customer.lastLoginDate = new Date().toISOString();
+  db.prepare('UPDATE customers SET lastLoginDate = ? WHERE customerId = ?')
+    .run(new Date().toISOString(), customer.customerId);
 
-  // Return fake token (in production, use JWT)
   const token = `bearer-token-${customer.customerId}-${Date.now()}`;
 
   res.json({
     responseInfo: {
-      resultID: "ProceedWithSuccess",
-      errorCode: "00000",
-      errorDescription: "PROCESSED WITH SUCCESS",
+      resultID: 'ProceedWithSuccess', errorCode: '00000',
+      errorDescription: 'PROCESSED WITH SUCCESS',
       timestamp: new Date().toISOString()
     },
     customerId: customer.customerId,
@@ -151,7 +131,4 @@ const login = (req, res) => {
   });
 };
 
-module.exports = {
-  register,
-  login
-};
+module.exports = { register, login };

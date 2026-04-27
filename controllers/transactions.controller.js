@@ -1,42 +1,33 @@
-// Transactions Controller
-// Handles transaction logic (legacy endpoints)
-// Note: Transactions are primarily accessed via GET /cards/transactions
+const db = require('../data/database');
 
-const { transactions, cards } = require('../data/mockData');
-
-// Get transactions for a card (legacy endpoint)
 const getTransactions = (req, res) => {
   const { cardId } = req.query;
 
   if (!cardId) {
     return res.status(400).json({
       responseInfo: {
-        resultID: "FAILED",
-        errorCode: "INVALID_REQUEST",
-        errorDescription: "cardId is required",
+        resultID: 'FAILED', errorCode: 'INVALID_REQUEST',
+        errorDescription: 'cardId is required',
         timestamp: new Date().toISOString()
       }
     });
   }
 
-  const cardTransactions = transactions.filter(t => t.cardId === cardId);
-  
+  const cardTransactions = db
+    .prepare('SELECT * FROM transactions WHERE cardId = ? ORDER BY transactionDate DESC')
+    .all(cardId)
+    .map(t => ({ ...t, merchant: JSON.parse(t.merchant) }));
+
   res.json({
     responseInfo: {
-      resultID: "SUCCESS",
-      errorCode: null,
-      errorDescription: null,
+      resultID: 'ProceedWithSuccess', errorCode: '00000',
+      errorDescription: 'PROCESSED WITH SUCCESS',
       timestamp: new Date().toISOString()
     },
-    cardId: cardId,
+    cardId,
     totalTransactions: cardTransactions.length,
     transactions: cardTransactions
   });
 };
 
-// Note: Creating transactions is not part of the simulation API
-// Transactions exist only as mock data for testing
-
-module.exports = {
-  getTransactions
-};
+module.exports = { getTransactions };
