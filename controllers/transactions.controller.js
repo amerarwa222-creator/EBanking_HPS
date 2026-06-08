@@ -22,6 +22,7 @@ const getTransactions = (req, res) => {
     responseInfo: {
       resultID: 'ProceedWithSuccess', errorCode: '00000',
       errorDescription: 'PROCESSED WITH SUCCESS',
+      responseUID: null,
       timestamp: new Date().toISOString()
     },
     cardId,

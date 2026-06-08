@@ -47,16 +47,16 @@ const register = (req, res) => {
 
   db.prepare(`
     INSERT INTO customers (customerId, clientCode, username, password, firstName, lastName, email,
-      dateOfBirth, phone, nationality, status, createdDate, lastLoginDate, demographicInfo,
+      dateOfBirth, phone, nationality, role, status, createdDate, lastLoginDate, demographicInfo,
       primaryAddress, secondaryAddress)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     customerId, clientCode, resolvedEmail,
     customerDetails?.password || password || null,
     resolvedFirstName, resolvedLastName, resolvedEmail,
     customerDetails?.dateOfBirth || null,
     resolvedPhone, customerDetails?.nationality || 'FR',
-    'ACTIVE', now, now,
+    'USER', 'PENDING', now, now,
     JSON.stringify({
       clientCode,
       bankCode: demographicInfo.bankCode || '30001',
@@ -80,6 +80,7 @@ const register = (req, res) => {
     responseInfo: {
       resultID: 'ProceedWithSuccess', errorCode: '00000',
       errorDescription: 'PROCESSED WITH SUCCESS',
+      responseUID: requestInfo.requestUID,
       timestamp: new Date().toISOString()
     },
     customerId,
@@ -112,6 +113,16 @@ const login = (req, res) => {
     });
   }
 
+  if (customer.status === 'PENDING') {
+    return res.status(403).json({
+      responseInfo: {
+        resultID: 'FAILED', errorCode: 'ACCOUNT_PENDING',
+        errorDescription: 'Account pending admin approval. Please wait for activation.',
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+
   db.prepare('UPDATE customers SET lastLoginDate = ? WHERE customerId = ?')
     .run(new Date().toISOString(), customer.customerId);
 
@@ -121,13 +132,15 @@ const login = (req, res) => {
     responseInfo: {
       resultID: 'ProceedWithSuccess', errorCode: '00000',
       errorDescription: 'PROCESSED WITH SUCCESS',
+      responseUID: requestInfo.requestUID,
       timestamp: new Date().toISOString()
     },
     customerId: customer.customerId,
     token,
     username: customer.username,
     firstName: customer.firstName,
-    lastName: customer.lastName
+    lastName: customer.lastName,
+    role: customer.role || 'USER'
   });
 };
 

@@ -50,3 +50,11 @@ temp/
 ebanking.db
 ebanking.db-shm
 ebanking.db-wal
+
+# Server logs
+server_err.txt
+server_out.txt
+
+# Claude Code local settings
+.settings.local/
+.claude/

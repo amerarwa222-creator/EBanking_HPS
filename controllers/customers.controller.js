@@ -108,6 +108,7 @@ const createCustomer = (req, res) => {
     responseInfo: {
       resultID: 'ProceedWithSuccess', errorCode: '00000',
       errorDescription: 'PROCESSED WITH SUCCESS',
+      responseUID: requestInfo.requestUID,
       timestamp: new Date().toISOString()
     },
     customerId,
@@ -117,4 +118,111 @@ const createCustomer = (req, res) => {
   });
 };
 
-module.exports = { createCustomer };
+const getCustomerCards = (req, res) => {
+  const { customerId } = req.params;
+
+  const customer = db.prepare('SELECT customerId FROM customers WHERE customerId = ?').get(customerId);
+  if (!customer) {
+    return res.status(404).json({ status: 'ERROR', message: 'Customer not found' });
+  }
+
+  const cards = db
+    .prepare('SELECT cardId, cardNumber, maskedPan, cardHolderName, status, cardProduct, expiryDate FROM cards WHERE customerId = ?')
+    .all(customerId);
+
+  res.json({
+    responseInfo: {
+      resultID: 'ProceedWithSuccess',
+      errorCode: '00000',
+      errorDescription: 'PROCESSED WITH SUCCESS',
+      responseUID: null,
+      timestamp: new Date().toISOString()
+    },
+    customerId,
+    cards
+  });
+};
+
+// GET /customers/:customerId/profile
+const getProfile = (req, res) => {
+  const { customerId } = req.params;
+  const customer = db.prepare('SELECT * FROM customers WHERE customerId = ?').get(customerId);
+  if (!customer) return res.status(404).json({ status: 'ERROR', message: 'Customer not found' });
+
+  const demo    = JSON.parse(customer.demographicInfo  || '{}');
+  const address = JSON.parse(customer.primaryAddress   || '{}');
+
+  res.json({
+    customerId: customer.customerId,
+    firstName:  customer.firstName,
+    lastName:   customer.lastName,
+    email:      customer.email,
+    phone:      customer.phone || '',
+    languageCode: demo.languageCode || 'FR',
+    primaryAddress: address
+  });
+};
+
+// PATCH /customers/profile
+const updateProfile = (req, res) => {
+  const { requestInfo, phone, primaryAddress, languageCode } = req.body;
+
+  if (!requestInfo || !requestInfo.requestUID || !requestInfo.requestDate || !requestInfo.userID) {
+    return res.status(400).json({
+      responseInfo: {
+        resultID: 'FAILED', errorCode: 'INVALID_REQUEST',
+        errorDescription: 'Missing or invalid requestInfo',
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+
+  const customerId = requestInfo.userID;
+  const customer   = db.prepare('SELECT * FROM customers WHERE customerId = ?').get(customerId);
+  if (!customer) {
+    return res.status(404).json({
+      responseInfo: {
+        resultID: 'FAILED', errorCode: 'CUSTOMER_NOT_FOUND',
+        errorDescription: 'Customer not found',
+        timestamp: new Date().toISOString()
+      }
+    });
+  }
+
+  if (phone !== undefined) {
+    db.prepare('UPDATE customers SET phone = ? WHERE customerId = ?').run(phone || null, customerId);
+  }
+
+  if (primaryAddress !== undefined) {
+    const current = JSON.parse(customer.primaryAddress || '{}');
+    db.prepare('UPDATE customers SET primaryAddress = ? WHERE customerId = ?')
+      .run(JSON.stringify({ ...current, ...primaryAddress }), customerId);
+  }
+
+  if (languageCode !== undefined) {
+    const demo = JSON.parse(customer.demographicInfo || '{}');
+    demo.languageCode = languageCode;
+    db.prepare('UPDATE customers SET demographicInfo = ? WHERE customerId = ?')
+      .run(JSON.stringify(demo), customerId);
+  }
+
+  const updated    = db.prepare('SELECT * FROM customers WHERE customerId = ?').get(customerId);
+  const updatedAddr = JSON.parse(updated.primaryAddress || '{}');
+  const updatedDemo = JSON.parse(updated.demographicInfo || '{}');
+
+  res.json({
+    responseInfo: {
+      resultID: 'ProceedWithSuccess', errorCode: '00000',
+      errorDescription: 'PROCESSED WITH SUCCESS',
+      responseUID: requestInfo.requestUID,
+      timestamp: new Date().toISOString()
+    },
+    customerId,
+    phone:          updated.phone || '',
+    languageCode:   updatedDemo.languageCode || 'FR',
+    primaryAddress: updatedAddr,
+    message: 'Profile updated successfully'
+  });
+};
+
+module.exports = { createCustomer, getCustomerCards, getProfile, updateProfile };

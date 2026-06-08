@@ -19,6 +19,9 @@ app.use('/cards', cardsRoutes);
 const transactionsRoutes = require('./routes/transactions.routes');
 app.use('/transactions', transactionsRoutes);
 
+const adminRoutes = require('./routes/admin.routes');
+app.use('/admin', adminRoutes);
+
 // Health check route
 app.get("/health", (req, res) => {
   res.json({ status: "OK", message: "e-Banking API is running" });
@@ -27,6 +30,19 @@ app.get("/health", (req, res) => {
 // Root route
 app.get("/", (req, res) => {
   res.json({ message: "e-Banking API is operational", version: "1.0.0" });
+});
+
+// 404 handler — must be after all routes; returns JSON not HTML
+app.use((req, res) => {
+  res.status(404).json({ status: 'ERROR', message: `Route ${req.method} ${req.path} not found` });
+});
+
+// Global error handler — catches any unhandled error thrown in a route handler
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err);
+  const status = err.status || err.statusCode || 500;
+  const message = (err.expose && err.message) ? err.message : 'Internal server error';
+  res.status(status).json({ status: 'ERROR', message });
 });
 
 // Error handling
