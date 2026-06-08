@@ -1,0 +1,205 @@
+.page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #fff1eb 0%, #f9fafb 60%, #fff5f0 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header (mirrors CardDetailsPage) ── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  height: 60px;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.headerLeft { display: flex; align-items: center; gap: 10px; }
+
+.appName { font-size: 18px; font-weight: 800; color: #1A1A1A; letter-spacing: -0.5px; }
+.appNameOrange { color: #FF6B00; }
+
+.nav { display: flex; align-items: center; gap: 2px; }
+
+.navBtn {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b7280;
+  background: none;
+  border: none;
+  border-radius: 7px;
+  padding: 7px 13px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.navBtn:hover { color: #111827; background: #f3f4f6; }
+
+.navBtnActive { color: #FF6B00; font-weight: 600; background: #fff7f2; }
+
+.headerRight { display: flex; align-items: center; gap: 10px; }
+
+.userAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #FF6B00;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.userName { font-size: 14px; color: #374151; font-weight: 500; }
+
+.logoutIconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  background: none;
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.logoutIconBtn:hover { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+
+/* ── Main ── */
+.main {
+  flex: 1;
+  max-width: 640px;
+  width: 100%;
+  margin: 32px auto;
+  padding: 0 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.titleRow { margin-bottom: 24px; }
+
+.pageTitle { font-size: 26px; font-weight: 700; color: #111827; letter-spacing: -0.5px; }
+
+/* ── Form ── */
+.form { display: flex; flex-direction: column; gap: 28px; }
+
+.section {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  padding: 22px 24px;
+}
+
+.sectionTitle {
+  font-size: 11px;
+  font-weight: 700;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.fieldFull { grid-column: 1 / -1; }
+
+.label { font-size: 13px; font-weight: 500; color: #374151; }
+
+.input {
+  padding: 10px 13px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #111827;
+  background: #f9fafb;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.input:focus { border-color: #FF6B00; background: #fff; box-shadow: 0 0 0 3px rgba(255,107,0,0.10); }
+
+/* ── Feedback ── */
+.errorBanner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 14px;
+}
+
+.successBanner {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ── Save button ── */
+.saveBtn {
+  align-self: flex-start;
+  padding: 12px 28px;
+  background: #FF6B00;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.saveBtn:hover:not(:disabled) { background: #e55e00; }
+.saveBtn:active:not(:disabled){ transform: scale(0.97); }
+.saveBtn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* ── Loading ── */
+.loadingWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 56px 0;
+  color: #6b7280;
+  font-size: 15px;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #FF6B00;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 640px) {
+  .header { padding: 0 16px; }
+  .userName { display: none; }
+  .main { margin: 20px auto; padding: 0 16px 40px; }
+  .grid { grid-template-columns: 1fr; }
+}
